@@ -1,0 +1,135 @@
+const prisma = require("../config/prisma");
+
+const bcrypt = require('bcryptjs');
+
+const jwt = require('jsonwebtoken');
+const { use } = require("react");
+
+const login = async({email,password}) => {
+    const user = await prisma.users.findUnique({
+        where : {email}
+    }); 
+
+    if (!user){
+        throw new Error('credenciales invalidas');
+    }
+    
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    
+    
+    if (!isPasswordValid){
+        throw new Error('credenciales invalidas');
+    }
+
+    const token = jwt.sign({
+        userId : user.id,
+        email : user.email,
+    },
+        process.env.JWT_SECRET,
+        {expiresIn: '1h'}
+    );
+    
+    return {
+        message : 'login correcto',
+        token
+    }
+}
+
+
+
+const register=async({name,email,password}) =>
+    {
+        const existeUser=await prisma.users.findUnique({where:{email}})
+        if (existeUser)
+            {
+                throw new Error("El correo ya esta registrado")
+            }
+        const hashPass= await bcrypt.hash(password,10)
+        
+        const user=await prisma.users.create(
+        {
+                data:
+                {
+                    name,
+                    email,
+                    password:hashPass
+                }
+        });
+
+        return{
+            message:'usario registrado',
+            user:
+            {
+                id:user.id,
+                name:user.name,
+                email:user.email
+            }
+        }
+    }
+
+const getUsers=async()=>
+    {
+        return await prisma.users.findMany(
+            {
+                select:
+                {
+                    id:true,
+                    name: true,
+                    email:true
+                }
+            }
+        )
+    }
+
+    // esto indica que puedo exportar y que no
+
+const getUserId=async(id)=>
+    {
+        const user=await prisma.users.findUnique(
+            {
+                where:{id:Number(id)},
+                select:
+                {
+                    id:true,
+                    name:true,
+                    email:true
+                }
+            }   
+        );
+
+        if(!user)
+            {
+                throw new Error('Usario no encontrado')
+            }
+        return user
+    }    
+
+const updateEmail=async(id,newEmail)=>
+    {
+        const user=await prisma.users.update(
+            {
+                where:{id:Number(id)},
+                data:
+                {
+                    email:newEmail
+                }
+            }   
+        );
+        if(!user)
+            {
+                throw new Error('Usario no encontrado')
+            }
+        return user
+
+    }
+
+
+
+module.exports = {
+    login,
+    register,
+    getUsers,
+    getUserId,
+    updateEmail
+    
+}
