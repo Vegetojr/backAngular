@@ -7,6 +7,8 @@ const express = require('express');
 const cors = require("cors");
 
 const authRoutes=require('./routes/auth.routes')
+const alumnosRoutes = require('./routes/alumnos.routes');
+const maestrosRoutes = require('./routes/maestros.routes');
 
 require("dotenv").config();
 
@@ -17,7 +19,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/auth',authRoutes)
-
+app.use('/alumnos', alumnosRoutes);
+app.use('/maestros', maestrosRoutes);
 
 
 const PORT = 3000;

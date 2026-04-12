@@ -11,17 +11,26 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@prisma/adapter-mariadb": "^7.5.0",
-    "@prisma/client": "^7.5.0",
+    "@prisma/adapter-mariadb": "^7.7.0",
+    "@prisma/client": "^7.7.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
+    "dotenv": "^17.4.1",
     "express": "^5.2.1",
+    "groq-sdk": "^1.1.2",
     "jsonwebtoken": "^9.0.3",
     "mariadb": "^3.5.2",
-    "prisma": "^7.5.0"
+    "prisma": "^7.7.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vegetojr/backAngular.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Vegetojr/backAngular/issues"
+  },
+  "homepage": "https://github.com/Vegetojr/backAngular#readme"
 }

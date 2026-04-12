@@ -3,7 +3,9 @@ const prisma = require("../config/prisma");
 const bcrypt = require('bcryptjs');
 
 const jwt = require('jsonwebtoken');
-const { use } = require("react");
+
+const Groq = require("groq-sdk");
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 const login = async({email,password}) => {
     const user = await prisma.users.findUnique({
@@ -31,10 +33,15 @@ const login = async({email,password}) => {
     
     return {
         message : 'login correcto',
-        token
+        token,
+        user: 
+        {
+            id: user.id,
+            name: user.name,
+            email: user.email
+        }
     }
 }
-
 
 
 const register=async({name,email,password}) =>
@@ -81,7 +88,7 @@ const getUsers=async()=>
         )
     }
 
-    // esto indica que puedo exportar y que no
+
 
 const getUserId=async(id)=>
     {
@@ -123,13 +130,34 @@ const updateEmail=async(id,newEmail)=>
 
     }
 
+const ai = async({ prompt }) => {
+    if (!prompt) {
+        throw new Error('Debes enviar un prompt (mensaje) para la IA');
+    }
 
+    
+    const chatCompletion = await groq.chat.completions.create({
+        messages: [
+            {
+                role: "user",
+                content: prompt,
+            },
+        ],
+        
+        model: "llama-3.1-8b-instant", 
+    });
+
+    return {
+        message: "Respuesta generada con éxito",
+        respuesta: chatCompletion.choices[0]?.message?.content || ""
+    };
+}
 
 module.exports = {
     login,
     register,
     getUsers,
     getUserId,
-    updateEmail
-    
+    updateEmail,
+    ai
 }

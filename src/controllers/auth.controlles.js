@@ -1,10 +1,13 @@
 const authService = require("../services/auth.service");
 
 const login = async(req , res) => {
-    try{
+    try
+    {
         const result = await authService.login(req.body);
         res.json(result);
-    }catch (error){
+    }
+    catch (error)
+    {
         res.status(401).json({
             message: error.message
         });
@@ -70,6 +73,21 @@ const updateEmail=async(req,res)=>
         }
     }
 
+const ai = async(req, res) => {
+    try 
+    {
+        const result = await authService.ai(req.body);
+        res.json(result);
+    } 
+    catch(error) 
+    {
+        res.status(500).json(
+        {
+            message: error.message
+        });
+    }
+}
+
 module.exports = {
-    login,register,getUsers,getUserId,updateEmail
+    login,register,getUsers,getUserId,updateEmail,ai
 }

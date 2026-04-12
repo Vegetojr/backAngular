@@ -1,5 +1,4 @@
-Authorization
-Bearer
+
 
 const jwt = require("jsonwebtoken");
 

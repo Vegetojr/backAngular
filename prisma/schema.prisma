@@ -1,11 +1,10 @@
 generator client {
-  provider = "prisma-client-js"  // Must be exactly this
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
+
 }
 
 datasource db {
   provider = "mysql"
-  // The 'url' line is REMOVED from here
 }
 
 model users {
@@ -13,4 +12,22 @@ model users {
   name     String @db.VarChar(100)
   email    String @unique(map: "email") @db.VarChar(150)
   password String @db.VarChar(255)
+}
+
+model maestros {
+  id        Int    @id @default(autoincrement())
+  nombre    String @db.VarChar(100)
+  apellido  String @db.VarChar(100)
+  grupo     String @db.VarChar(50)
+  correo    String @unique @db.VarChar(150)
+}
+
+model alumnos {
+  id           Int    @id @default(autoincrement())
+  nombre       String @db.VarChar(100)
+  apellido     String @db.VarChar(100)
+  matricula    String @db.VarChar(50)
+  carrera      String @db.VarChar(100)
+  cuatrimestre String @db.VarChar(50)
+  correo       String @unique @db.VarChar(150)
 }

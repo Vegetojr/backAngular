@@ -10,5 +10,6 @@ router.post('/register',authController.register);
 router.get("/users",verifyToken,authController.getUsers);
 router.get("/user/:id",authController.getUserId);
 router.put("/updateEmail/:id/:email",authController.updateEmail)
+router.post("/ia", verifyToken, authController.ai);
 
 module.exports = router;
