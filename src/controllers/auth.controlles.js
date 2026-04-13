@@ -57,21 +57,16 @@ const getUserId=async(req,res)=>
         })
         }
     }
-
-const updateEmail=async(req,res)=>
-    {
-        try
-        {
-            const user=await authService.updateEmail(req.params.id,req.params.email)
-            res.json(user)
-        }
-        catch(error)
-        {
-            res.status(500).json({
-            message:error.message
-        })
-        }
+const updateUser = async (req, res) => {
+    try {
+        const result = await authService.updateUser(req.params.id, req.body);
+        res.json(result);
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        });
     }
+};
 
 const ai = async(req, res) => {
     try 
@@ -88,6 +83,18 @@ const ai = async(req, res) => {
     }
 }
 
+const deleteUser = async (req, res) => {
+    try {
+        const result = await authService.deleteUser(req.params.id);
+        res.json(result);
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+
 module.exports = {
-    login,register,getUsers,getUserId,updateEmail,ai
+    login,register,getUsers,getUserId,updateUser,ai,deleteUser
 }

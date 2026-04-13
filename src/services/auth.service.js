@@ -7,34 +7,34 @@ const jwt = require('jsonwebtoken');
 const Groq = require("groq-sdk");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-const login = async({email,password}) => {
+const login = async ({ email, password }) => {
     const user = await prisma.users.findUnique({
-        where : {email}
-    }); 
+        where: { email }
+    });
 
-    if (!user){
+    if (!user) {
         throw new Error('credenciales invalidas');
     }
-    
+
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    
-    
-    if (!isPasswordValid){
+
+
+    if (!isPasswordValid) {
         throw new Error('credenciales invalidas');
     }
 
     const token = jwt.sign({
-        userId : user.id,
-        email : user.email,
+        userId: user.id,
+        email: user.email,
     },
         process.env.JWT_SECRET,
-        {expiresIn: '1h'}
+        { expiresIn: '1h' }
     );
-    
+
     return {
-        message : 'login correcto',
+        message: 'login correcto',
         token,
-        user: 
+        user:
         {
             id: user.id,
             name: user.name,
@@ -44,98 +44,99 @@ const login = async({email,password}) => {
 }
 
 
-const register=async({name,email,password}) =>
-    {
-        const existeUser=await prisma.users.findUnique({where:{email}})
-        if (existeUser)
-            {
-                throw new Error("El correo ya esta registrado")
-            }
-        const hashPass= await bcrypt.hash(password,10)
-        
-        const user=await prisma.users.create(
+const register = async ({ name, email, password }) => {
+    const existeUser = await prisma.users.findUnique({ where: { email } })
+    if (existeUser) {
+        throw new Error("El correo ya esta registrado")
+    }
+    const hashPass = await bcrypt.hash(password, 10)
+
+    const user = await prisma.users.create(
         {
-                data:
-                {
-                    name,
-                    email,
-                    password:hashPass
-                }
+            data:
+            {
+                name,
+                email,
+                password: hashPass
+            }
         });
 
-        return{
-            message:'usario registrado',
-            user:
-            {
-                id:user.id,
-                name:user.name,
-                email:user.email
-            }
+    return {
+        message: 'usario registrado',
+        user:
+        {
+            id: user.id,
+            name: user.name,
+            email: user.email
         }
     }
+}
 
-const getUsers=async()=>
-    {
-        return await prisma.users.findMany(
+const getUsers = async () => {
+    return await prisma.users.findMany(
+        {
+            select:
             {
-                select:
-                {
-                    id:true,
-                    name: true,
-                    email:true
-                }
+                id: true,
+                name: true,
+                email: true
             }
-        )
+        }
+    )
+}
+
+
+
+const getUserId = async (id) => {
+    const user = await prisma.users.findUnique(
+        {
+            where: { id: Number(id) },
+            select:
+            {
+                id: true,
+                name: true,
+                email: true
+            }
+        }
+    );
+
+    if (!user) {
+        throw new Error('Usario no encontrado')
+    }
+    return user
+}
+
+const updateUser = async (id, data) => {
+    const updateData = {
+        name: data.name,
+        email: data.email
+    };
+
+    if (data.password && data.password.trim() !== '') {
+        updateData.password = await bcrypt.hash(data.password, 10);
     }
 
+    const user = await prisma.users.update({
+        where: { id: Number(id) },
+        data: updateData
+    });
 
+    return {
+        message: 'Usuario actualizado correctamente',
+        user: {
+            id: user.id,
+            name: user.name,
+            email: user.email
+        }
+    };
+};
 
-const getUserId=async(id)=>
-    {
-        const user=await prisma.users.findUnique(
-            {
-                where:{id:Number(id)},
-                select:
-                {
-                    id:true,
-                    name:true,
-                    email:true
-                }
-            }   
-        );
-
-        if(!user)
-            {
-                throw new Error('Usario no encontrado')
-            }
-        return user
-    }    
-
-const updateEmail=async(id,newEmail)=>
-    {
-        const user=await prisma.users.update(
-            {
-                where:{id:Number(id)},
-                data:
-                {
-                    email:newEmail
-                }
-            }   
-        );
-        if(!user)
-            {
-                throw new Error('Usario no encontrado')
-            }
-        return user
-
-    }
-
-const ai = async({ prompt }) => {
+const ai = async ({ prompt }) => {
     if (!prompt) {
         throw new Error('Debes enviar un prompt (mensaje) para la IA');
     }
 
-    
+
     const chatCompletion = await groq.chat.completions.create({
         messages: [
             {
@@ -143,8 +144,8 @@ const ai = async({ prompt }) => {
                 content: prompt,
             },
         ],
-        
-        model: "llama-3.1-8b-instant", 
+
+        model: "llama-3.1-8b-instant",
     });
 
     return {
@@ -153,11 +154,20 @@ const ai = async({ prompt }) => {
     };
 }
 
+
+const deleteUser = async (id) => {
+    const user = await prisma.users.delete({
+        where: { id: Number(id) }
+    });
+    return { message: 'Usuario eliminado correctamente' };
+}
+
 module.exports = {
     login,
     register,
     getUsers,
     getUserId,
-    updateEmail,
-    ai
+    updateUser,
+    ai,
+    deleteUser
 }

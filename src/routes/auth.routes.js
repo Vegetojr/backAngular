@@ -9,7 +9,8 @@ router.post('/login',authController.login);
 router.post('/register',authController.register);
 router.get("/users",verifyToken,authController.getUsers);
 router.get("/user/:id",authController.getUserId);
-router.put("/updateEmail/:id/:email",authController.updateEmail)
-router.post("/ia", verifyToken, authController.ai);
+router.put("/user/:id", verifyToken, authController.updateUser);
+router.post("/ia", authController.ai);
+router.delete("/user/:id", verifyToken, authController.deleteUser);
 
 module.exports = router;

@@ -1,13 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const maestrosController = require('../controllers/maestros.controller');
-const verifyToken = require('../middlewares/auth.middleware');
 
 
-router.get('/', verifyToken, maestrosController.getMaestros);
-router.get('/:id', verifyToken, maestrosController.getMaestro);
-router.post('/', verifyToken, maestrosController.createMaestro);
-router.put('/:id', verifyToken, maestrosController.updateMaestro);
-router.delete('/:id', verifyToken, maestrosController.deleteMaestro);
+
+router.get('/', maestrosController.getMaestros);
+router.get('/:id', maestrosController.getMaestro);
+router.post('/', maestrosController.createMaestro);
+router.put('/:id', maestrosController.updateMaestro);
+router.delete('/:id', maestrosController.deleteMaestro);
 
 module.exports = router;
